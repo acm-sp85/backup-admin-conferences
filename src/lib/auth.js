@@ -25,6 +25,18 @@ export async function decrypt(session) {
   }
 }
 
+export async function decryptAllowingExpired(token) {
+  try {
+    const { payload } = await jwtVerify(token, encodedKey, {
+      algorithms: ['HS256'],
+      currentDate: new Date(0),
+    });
+    return payload;
+  } catch (error) {
+    return null;
+  }
+}
+
 export async function createSession(userId, role) {
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
   const session = await encrypt({ userId, role, expiresAt });

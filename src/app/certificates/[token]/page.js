@@ -1,5 +1,5 @@
 import { query } from '@/lib/db';
-import { decrypt } from '@/lib/auth';
+import { decrypt, decryptAllowingExpired } from '@/lib/auth';
 import { emailTemplates } from '@/lib/email-templates';
 import { Award, AlertCircle } from 'lucide-react';
 import PrintButton from './PrintButton';
@@ -9,10 +9,24 @@ import { getPresentationsForParticipant } from '@/lib/presentation-matcher';
 export default async function PublicCertificateViewPage({ params }) {
     const { token } = await params;
 
-    let payload;
-    try {
-        payload = await decrypt(token);
-    } catch (e) {
+    // Grace period for already-sent MATSUSFall26 (id: 15) participant certificate tokens (2 years from 2026-12-15)
+    const MATSUS_FALL_26_CONF_ID = 15;
+    const MATSUS_FALL_26_EXTENDED_EXPIRY = Date.parse('2028-12-15T23:59:59.999Z');
+
+    let payload = await decrypt(token);
+    if (!payload && Date.now() <= MATSUS_FALL_26_EXTENDED_EXPIRY) {
+        const legacyPayload = await decryptAllowingExpired(token);
+        if (
+            legacyPayload &&
+            !legacyPayload.isAdmin &&
+            legacyPayload.registrationId &&
+            Number(legacyPayload.conferenceId) === MATSUS_FALL_26_CONF_ID
+        ) {
+            payload = legacyPayload;
+        }
+    }
+
+    if (!payload) {
         return (
             <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
                 <div className="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl text-center">

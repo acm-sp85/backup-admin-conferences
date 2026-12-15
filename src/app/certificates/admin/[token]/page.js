@@ -8,10 +8,8 @@ import { getPresentationsForParticipant } from '@/lib/presentation-matcher';
 export default async function AdminCertificatesViewPage({ params }) {
     const { token } = await params;
 
-    let payload;
-    try {
-        payload = await decrypt(token);
-    } catch (e) {
+    const payload = await decrypt(token);
+    if (!payload) {
         return (
             <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
                 <div className="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl text-center">

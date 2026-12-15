@@ -112,7 +112,7 @@ export async function sendCertificateEmail(registrationId) {
         type: 'public_certificate',
         timestamp: Date.now()
     };
-    const magicToken = await encrypt(payload, '30d');
+    const magicToken = await encrypt(payload, '2y');
 
     // Build email
     const { subject, html, from } = await getEmailTemplate(participant.conference_id, 'certificate', {

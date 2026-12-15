@@ -59,7 +59,7 @@ export async function checkEmailForCertificates(email) {
 export async function sendPublicCertificateEmail(email, conferenceId, registrationId) {
     console.log('Sending certificate email...', { email, conferenceId, registrationId });
     // Generate JWT
-    const token = await encrypt({ conferenceId, registrationId }, '30d');
+    const token = await encrypt({ conferenceId, registrationId }, '2y');
     
     // Get conference details
     const [conf] = await query('SELECT * FROM conferences WHERE id = ?', [conferenceId]);
@@ -80,8 +80,8 @@ export async function sendPublicCertificateEmail(email, conferenceId, registrati
             : `Thank you for participating in <strong>${conf.name}</strong>. You can view and download your Certificate of Participation by clicking the button below.`,
         btn: isSpanish ? 'Ver Certificado' : 'View Certificate',
         footer: isSpanish 
-            ? 'Este enlace caducará en 30 días. Si lo necesitas después, puedes solicitar un nuevo enlace.' 
-            : 'This link will expire in 30 days. If you need it after that, you can request a new link.',
+            ? 'Este enlace caducará en 2 años. Si lo necesitas después, puedes solicitar un nuevo enlace.' 
+            : 'This link will expire in 2 years. If you need it after that, you can request a new link.',
         subject: isSpanish
             ? `${conf.name} - Certificado de Participación`
             : `${conf.name} - Certificate of Participation`
